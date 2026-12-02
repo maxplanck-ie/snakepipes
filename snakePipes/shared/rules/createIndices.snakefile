@@ -156,6 +156,10 @@ if rmsk_file:
                         if line.startswith("#") or not line.strip():
                             out_f.write(line)
                             continue
+                        # skip .out header lines (space-delimited, contain SW + perc)
+                        if "\t" not in line and ("SW" in line and "perc" in line or line.lstrip().startswith("score")):
+                            out_f.write(line)
+                            continue
                         cols = line.rstrip("\n").split("\t")
                         chrom_idx = 5 if len(cols) == 17 else 0
                         cols[chrom_idx] = fix_chrom(cols[chrom_idx])
@@ -199,8 +203,10 @@ if rmsk_file:
             lines = raw.decode("latin-1").splitlines()
 
             # Detect format from first non-empty line
-            first = next((l for l in lines if l.strip()), "")
-            is_out_format = first.lstrip().startswith("SW")
+            #first = next((l for l in lines if l.strip()), "")
+            #is_out_format = first.lstrip().startswith("SW")
+            first_lines = [l for l in lines[:5] if l.strip()]
+            is_out_format = any("SW" in l and "perc" in l for l in first_lines)
 
             with open(output[0], "w") as of:
                 for line in lines:
@@ -209,7 +215,8 @@ if rmsk_file:
 
                     if is_out_format:
                     # Skip the two header lines
-                        if line.lstrip().startswith("SW") or line.lstrip().startswith("score"):
+                        #if line.lstrip().startswith("SW") or line.lstrip().startswith("score"):
+                        if ("SW" in line and "perc" in line) or line.lstrip().startswith("score"):
                             continue
 
                         cols = line.split()
