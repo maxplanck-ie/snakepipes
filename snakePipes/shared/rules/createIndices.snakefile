@@ -55,7 +55,7 @@ else:
             spikeinExt = spikeinExt
         run:
             header_pattern = re.compile(r"^(>\S+)(.*)")
-        
+
             with open(input[0], "r") as infile, open(output[0], "w") as outfile:
                 for line in infile:
                     if line.startswith(">"):
