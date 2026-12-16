@@ -53,9 +53,17 @@ else:
         output: temp(os.path.join(outdir, "genome_fasta/spikein.genome_renamed.fa"))
         params:
             spikeinExt = spikeinExt
-        shell: """
-            sed 's/\s\+/{params.spikeinExt} /' {input} > {output}
-        """
+        run:
+            header_pattern = re.compile(r"^(>\S+)(.*)")
+
+            with open(input[0], "r") as infile, open(output[0], "w") as outfile:
+                for line in infile:
+                    if line.startswith(">"):
+                        line = header_pattern.sub(
+                            lambda m: f"{m.group(1)}{params.spikeinExt}" + (f" {m.group(2).lstrip()}" if m.group(2) else ""),
+                            line.rstrip("\n")
+                        ) + "\n"
+                    outfile.write(line)
 
     rule createGenomeFasta:
         input:
